@@ -13,11 +13,13 @@ p{font-size:20px;color:#cbd5e1;line-height:1.6}
 .card{margin-top:35px;background:#ffffff12;border:1px solid #ffffff20;border-radius:24px;padding:30px;backdrop-filter:blur(12px)}
 button{background:#6366f1;color:white;border:0;border-radius:14px;padding:15px 35px;font-size:18px;cursor:pointer;margin-top:20px}
 button:hover{background:#818cf8}
+button:disabled{opacity:.6;cursor:not-allowed}
 .logo{font-size:50px}
-.robot-check{display:none;margin:25px auto;background:white;color:#222;width:320px;padding:18px;border-radius:8px;text-align:left;box-shadow:0 5px 25px #0005}
+.robot-check{display:none;margin:25px auto;background:white;color:#222;width:340px;padding:18px;border-radius:8px;text-align:left;box-shadow:0 5px 25px #0005}
 .checkbox{width:28px;height:28px;border:2px solid #888;display:inline-flex;align-items:center;justify-content:center;margin-right:12px;cursor:pointer;vertical-align:middle}
 .checked{background:#16a34a;color:white;border-color:#16a34a}
 .loading{animation:spin 1s linear infinite;border:3px solid #ccc;border-top-color:#333;border-radius:50%;width:18px;height:18px}
+.status{font-size:14px;color:#64748b;margin-top:12px}
 @keyframes spin{to{transform:rotate(360deg)}}
 </style>
 </head>
@@ -29,16 +31,41 @@ button:hover{background:#818cf8}
 <div class="card">
 <h2>Welcome to GwenAI</h2>
 <p>Fast. Smart. Helpful. Built for the future.</p>
-<div id="captcha" class="robot-check">
-<div id="box" class="checkbox" onclick="verifyRobot()"></div>
-<span>I'm not a robot</span>
+<div id="captcha" class="robot-check" role="group" aria-label="I'm not a robot verification">
+  <div>
+    <span id="box" class="checkbox" role="checkbox" aria-checked="false" tabindex="0" onclick="verifyRobot()" onkeydown="if(event.key==='Enter'||event.key===' ')verifyRobot()"></span>
+    <span>I'm not a robot</span>
+  </div>
+  <div id="status" class="status">Click the checkbox to verify.</div>
 </div>
 <button id="start" onclick="showCaptcha()">Start Chatting</button>
 </div>
 </div>
 <script>
-function showCaptcha(){document.getElementById('captcha').style.display='block';document.getElementById('start').style.display='none'}
-function verifyRobot(){let box=document.getElementById('box');box.innerHTML='<div class="loading"></div>';setTimeout(()=>{box.innerHTML='✓';box.classList.add('checked');setTimeout(()=>alert('Verified! GwenAI is starting.'),500)},1200)}
+let verified=false;
+function showCaptcha(){
+  document.getElementById('captcha').style.display='block';
+  document.getElementById('start').style.display='none';
+}
+function verifyRobot(){
+  if(verified)return;
+  const box=document.getElementById('box');
+  const status=document.getElementById('status');
+  box.innerHTML='<div class="loading"></div>';
+  box.setAttribute('aria-checked','mixed');
+  status.textContent='Checking…';
+  setTimeout(()=>{
+    verified=true;
+    box.textContent='✓';
+    box.classList.add('checked');
+    box.setAttribute('aria-checked','true');
+    status.textContent='Verified! GwenAI is ready.';
+    const button=document.createElement('button');
+    button.textContent='Continue';
+    button.onclick=()=>alert('Verified! GwenAI is starting.');
+    document.getElementById('captcha').appendChild(button);
+  },1200);
+}
 </script>
 </body>
 </html>
